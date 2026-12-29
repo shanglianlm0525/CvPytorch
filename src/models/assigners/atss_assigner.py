@@ -101,7 +101,7 @@ class ATSSAssigner(nn.Module):
                                n_level_bboxes,
                                mask_gt):
 
-        mask_gt = mask_gt.repeat(1, 1, self.topk).bool()
+        mask_gt = mask_gt.bool()
         level_distances = torch.split(distances, n_level_bboxes, dim=-1)
         is_in_candidate_list = []
         candidate_idxs = []
@@ -111,12 +111,10 @@ class ATSSAssigner(nn.Module):
             selected_k = min(self.topk, per_level_boxes)
             _, per_level_topk_idxs = per_level_distances.topk(selected_k, dim=-1, largest=False)
             candidate_idxs.append(per_level_topk_idxs + start_idx)
-            per_level_topk_idxs = torch.where(mask_gt,
-                                              per_level_topk_idxs, torch.zeros_like(per_level_topk_idxs))
             is_in_candidate = F.one_hot(per_level_topk_idxs, per_level_boxes).sum(dim=-2)
             is_in_candidate = torch.where(is_in_candidate > 1,
                                           torch.zeros_like(is_in_candidate), is_in_candidate)
-            is_in_candidate_list.append(is_in_candidate.to(distances.dtype))
+            is_in_candidate_list.append((is_in_candidate * mask_gt).to(distances.dtype))
             start_idx = end_idx
 
         is_in_candidate_list = torch.cat(is_in_candidate_list, dim=-1)

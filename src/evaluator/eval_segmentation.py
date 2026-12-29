@@ -21,8 +21,7 @@ class SegmentationEvaluator(BaseEvaluator):
         self.dataset = dataset
         self.num_class = dataset.num_classes
         self.dictionary = dataset.dictionary
-        self.confusion_matrix = np.ones((self.num_class,)*2)
-        self.count = 0
+        self.reset()
 
     def Pixel_Accuracy(self):
         Acc = np.diag(self.confusion_matrix).sum() / self.confusion_matrix.sum()
@@ -57,7 +56,16 @@ class SegmentationEvaluator(BaseEvaluator):
         return confusion_matrix
 
     def evaluate(self):
-        if self.count < 1:
+        import torch.distributed as dist
+
+        matrix = self.confusion_matrix
+        if dist.is_available() and dist.is_initialized():
+            device = "cuda" if dist.get_backend() == "nccl" else "cpu"
+            merged = torch.as_tensor(matrix.copy(), device=device)
+            dist.all_reduce(merged)
+            self.confusion_matrix = merged.cpu().numpy()
+        if not self.confusion_matrix.sum():
+            self.confusion_matrix = matrix
             return None
         performances = {}
         performances['Acc'] = self.Pixel_Accuracy()
@@ -65,6 +73,7 @@ class SegmentationEvaluator(BaseEvaluator):
         performances['mIoU'] = self.Mean_Intersection_over_Union()
         performances['FWIoU'] = self.Frequency_Weighted_Intersection_over_Union()
         performances['performance'] = performances['mIoU']
+        self.confusion_matrix = matrix
         return performances
 
     def update(self, gt_image, pre_image):
@@ -77,7 +86,3 @@ class SegmentationEvaluator(BaseEvaluator):
     def reset(self):
         self.confusion_matrix = np.zeros((self.num_class,) * 2)
         self.count = 0
-
-
-
-

@@ -70,15 +70,15 @@ class Configuration(UserDict):
 
     @staticmethod
     def validate_path(path):
-        try:
-            assert pathlib.Path(path).exists()  # TypeError if path is None; AssertionError if path not exist.
-        except (TypeError, AssertionError):
-            raise warnings.warn('Invalid path provided when calling from_yaml. path: {}'.format(path))
+        if path is None:
+            raise TypeError("A configuration path is required")
+        if not pathlib.Path(path).is_file():
+            raise FileNotFoundError(f"Configuration file not found: {path}")
 
     @staticmethod
     def validate_dict(d):
-        if d is None or not (isinstance(d, dict) or isinstance(d, Configuration)):
-            raise warnings.warn('Invalid input provided when calling from_dict. input: {}'.format(d))
+        if not isinstance(d, (dict, Configuration)):
+            raise TypeError("Configuration must contain a mapping")
 
     def print(self):
         """
@@ -114,6 +114,9 @@ class CommonConfiguration(Configuration):
         cls.validate_path(path)
         with open(path, 'r') as f:
             y = yaml.load(f, Loader=yaml.FullLoader)
+        cls.validate_dict(y)
+        if y.get("UNSUPPORTED_REASON"):
+            raise ValueError(f"Unsupported configuration {path}. {y['UNSUPPORTED_REASON']}")
         return CommonConfiguration.from_dict(y, warning_suppress=warning_suppress)
 
     @classmethod
@@ -128,7 +131,7 @@ class CommonConfiguration(Configuration):
         cls.validate_dict(d)
         cfg = CommonConfiguration(warning_suppress=warning_suppress)
         for k, v in d.items():
-            if isinstance(v, dict):
+            if isinstance(v, dict) and all(isinstance(key, str) for key in v):
                 setattr(cfg, k, CommonConfiguration.from_dict(v, warning_suppress=warning_suppress))
             elif isinstance(v, list):
                 setattr(cfg, k, [CommonConfiguration.from_dict(d, warning_suppress=warning_suppress)

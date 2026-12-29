@@ -11,8 +11,7 @@ logger.setLevel(LOG_LEVEL)
 logger.handlers = []
 logger.propagate = 0
 
-if not os.path.exists(LOG_DIR):
-    os.makedirs(LOG_DIR)
+os.makedirs(LOG_DIR, exist_ok=True)
 
 fileHandeler = logging.FileHandler(os.path.sep.join([
     LOG_DIR if os.path.isdir(LOG_DIR) and os.access(LOG_DIR, os.W_OK) else '/logs',

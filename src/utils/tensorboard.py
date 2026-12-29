@@ -4,7 +4,6 @@
 # @Author : liumin
 # @File : tensorboard.py
 
-from torch.utils.tensorboard import SummaryWriter
 from tensorboardX import SummaryWriter
 
 

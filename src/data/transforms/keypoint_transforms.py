@@ -710,7 +710,7 @@ class ConvertCocoPolysToMask(object):
             target["height"] = torch.tensor(h)
             target["width"] = torch.tensor(w)
 
-            keep = np.ones((len(anno)), np.bool)
+            keep = np.ones((len(anno)), bool)
             if self.use_box:
                 boxes = [obj["bbox"] for obj in anno]
                 # guard against no boxes via resizing

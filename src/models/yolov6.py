@@ -194,10 +194,10 @@ class YOLOv6(nn.Module):
 
         if mode == 'infer':
             '''
-                for inference mode, img should preprocessed before feeding in net 
+                for inference mode, img should preprocessed before feeding in net
             '''
 
-            return
+            return self.detect(self.neck(self.backbone(imgs)))
         else:
             imgs, targets = self.trans_specific_format(imgs, targets)
 
@@ -241,4 +241,3 @@ class YOLOv6(nn.Module):
                 losses['dfl_loss'] = loss_states[1]
                 losses['cls_loss'] = loss_states[2]
                 return losses
-

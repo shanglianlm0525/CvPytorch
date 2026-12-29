@@ -119,26 +119,15 @@ def reduce_dict(input_dict, average=True):
             values.append(input_dict[k])
         values = torch.stack(values, dim=0)
 
-        if average:
-            reduced_dict = {k: torch.mean(v) for k, v in zip(names, values)}
-        else:
-            reduced_dict = {k: torch.sum(v) for k, v in zip(names, values)}
-
-        ''' 
         dist.all_reduce(values)
         if average:
             values /= world_size
-        reduced_dict = {k: v for k, v in zip(names, values)}
-        '''
-    return reduced_dict
+        return dict(zip(names, values))
 
 
 def is_dist_avail_and_initialized():
-    if not dist.is_available():
-        return False
-    if not dist.is_initialized():
-        return False
-    return True
+    return dist.is_available() and dist.is_initialized()
+
 
 class SmoothedValue(object):
     """Track a series of values and provide access to smoothed values over a
@@ -296,4 +285,3 @@ class LossLogger(object):
     def reset(self):
         self.meters = defaultdict(SmoothedValue)
         self.count = 0
-

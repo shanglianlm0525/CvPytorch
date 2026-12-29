@@ -143,10 +143,10 @@ class YOLOX(nn.Module):
 
         if mode == 'infer':
             '''
-                for inference mode, img should preprocessed before feeding in net 
+                for inference mode, img should preprocessed before feeding in net
             '''
 
-            return
+            return self.head(self.neck(self.backbone(imgs)))
         else:
             imgs, targets = self.trans_specific_format(imgs, targets)
 
@@ -185,4 +185,3 @@ class YOLOX(nn.Module):
                 return losses, outputs
             else:
                 return losses
-

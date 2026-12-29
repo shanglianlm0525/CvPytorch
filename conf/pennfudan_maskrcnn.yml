@@ -4,7 +4,7 @@ EXPERIMENT_NAME: 'PennFudanPed_MaskRCNN'
 # Dataset / Transforms Configurations
 #########################################
 DATASET:
-  CLASS: 'src.datasets.pennfudan.PennFudanDetection'
+  CLASS: 'src.data.datasets.pennfudan.PennFudanDetection'
   DICTIONARY: 'conf/dicts/pennfudan_dict.yml'
   DICTIONARY_NAME: 'INS_CLASSES'
   BACKGROUND_AS_CATEGORY: True
@@ -46,7 +46,8 @@ DATASET:
 #########################################
 # Model / Evaluator Configurations
 #########################################
-USE_MODEL: 'src.models.maskrcnn.MaskRCNN'
+USE_MODEL:
+  CLASS: 'src.models.maskrcnn.MaskRCNN'
 EVALUATOR:
   NAME: 'coco_instance'
   EVAL_TYPE: 'mIoU'

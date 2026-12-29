@@ -32,10 +32,24 @@ class ClassificationEvaluator(BaseEvaluator):
         return accuracy
 
     def evaluate(self):
-        if self.count < 1:
+        import torch.distributed as dist
+
+        labels = np.asarray(self.gt_labels, dtype=np.int64)
+        predictions = np.asarray(self.pred_labels, dtype=np.int64)
+        total = np.bincount(labels, minlength=self.num_class)
+        correct = np.bincount(labels[labels == predictions], minlength=self.num_class)
+        if dist.is_available() and dist.is_initialized():
+            device = "cuda" if dist.get_backend() == "nccl" else "cpu"
+            counts = torch.as_tensor(np.stack((total, correct)), device=device)
+            dist.all_reduce(counts)
+            total, correct = counts.cpu().numpy()
+        if not total.sum():
             return None
-        performances = self.Accuracy()
-        performances['performance'] = performances['mAcc'] = self.Mean_Accuracy()
+        performances = {
+            label: correct[idx] / max(total[idx], 1)
+            for idx, entry in enumerate(self.dictionary) for label in entry
+        }
+        performances['performance'] = performances['mAcc'] = correct.sum() / total.sum()
         return performances
 
     def update(self, gt_label, pred_label):

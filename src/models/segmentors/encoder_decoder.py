@@ -117,6 +117,7 @@ class EncoderDecoder(BaseSegmentor):
                 Options: 'train', 'val', 'infer'.
                 Default: 'infer'.
         """
+        aux_feats = None
         feats = self.backbone(imgs)
         if self.with_neck:
             feats = self.neck(feats)
@@ -126,7 +127,8 @@ class EncoderDecoder(BaseSegmentor):
 
         if mode == 'infer':
 
-            return torch.argmax(feats, dim=1)
+            logits = F.interpolate(preds, size=imgs.shape[-2:], mode='bilinear', align_corners=False)
+            return logits.argmax(dim=1)
         else:
             if mode == 'val':
                 outputs = F.interpolate(preds, size=targets.shape[-2:], mode='bilinear', align_corners=False)

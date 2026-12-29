@@ -1,8 +1,9 @@
+UNSUPPORTED_REASON: "The original SegModel implementation is absent."
 EXPERIMENT_NAME: 'PortraitMatting'
 
 ## DATASET
 DATASET:
-  CLASS: 'src.datasets.portrait.PortraitSegmentation'
+  CLASS: 'src.data.datasets.portrait.PortraitSegmentation'
   DICTIONARY: 'conf/dicts/portrait_dict.yml'
 
   TRAIN:

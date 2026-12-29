@@ -8,7 +8,7 @@ import torch
 import copy
 import random
 import warnings
-from collections import Sequence
+from collections.abc import Sequence
 from torch import Tensor
 import cv2
 import numbers
@@ -709,7 +709,7 @@ class RandomResizedCrop(object):
 '''
 keep = (boxes[:, 3] > boxes[:, 1]) & (boxes[:, 2] > boxes[:, 0])
 if torch.nonzero(keep).size(0) < 1:
-    return 
+    return
 '''
 
 

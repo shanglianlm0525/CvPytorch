@@ -7,7 +7,8 @@
 import torch
 import torch.nn as nn
 from torch.utils import model_zoo
-from torchvision.models.squeezenet import squeezenet1_0, squeezenet1_1, model_urls
+from torchvision.models import get_model_weights
+from torchvision.models.squeezenet import squeezenet1_0, squeezenet1_1
 
 """
     SqueezeNet: AlexNet-level accuracy with 50x fewer parameters
@@ -81,7 +82,7 @@ class SqueezeNet(nn.Module):
                 layer.eval()
 
     def load_pretrained_weights(self):
-        url = model_urls[self.subtype]
+        url = get_model_weights(self.subtype).DEFAULT.url
         if url is not None:
             pretrained_state_dict = model_zoo.load_url(url)
             print('=> loading pretrained model {}'.format(url))

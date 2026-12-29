@@ -1,3 +1,4 @@
+UNSUPPORTED_REASON: "The YOLOv7x model implementation is absent. The YOLOv7 preset uses a different model."
 EXPERIMENT_NAME: 'Coco_YOLOv7x'
 
 #########################################

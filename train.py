@@ -5,25 +5,10 @@
 # @File : train.py
 
 import argparse
-import torch
-from trainer import Trainer
-from src.utils.config import CommonConfiguration
-from src.utils.global_logger import logger
-
-parser = argparse.ArgumentParser(description='Generic Pytorch-based Training Framework')
-# parser.add_argument('--training-setting', required=True, help='The path to the training setting file you want to use.')
-parser.add_argument('--setting',default='conf/flower.yml', help='The path to the training setting file you want to use.')
-
-def main(args):
-    logger.info('Using torch {}'.format(torch.__version__))
-    cfg = CommonConfiguration.from_yaml(args.setting)
-    logger.info('Loaded training setting file: {}'.format(args.setting))
-
-    trainer = Trainer(cfg)
-    logger.info('Started training...')
-    trainer.start()
-    logger.info('Finished training.')
-
+from runpy import run_module
 
 if __name__ == '__main__':
-    main(parser.parse_args())
+    options = argparse.ArgumentParser(add_help=False)
+    options.add_argument("--setting", required=True)
+    options.parse_known_args()
+    run_module('trainer', run_name='__main__')

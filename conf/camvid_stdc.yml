@@ -1,3 +1,4 @@
+UNSUPPORTED_REASON: "The original STDC model class is absent. This preset requires a CamVid-specific EncoderDecoder configuration."
 EXPERIMENT_NAME: 'Camvid_ENet'
 
 #########################################

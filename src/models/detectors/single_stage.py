@@ -94,12 +94,12 @@ class SingleStageDetector(BaseDetector):
         pass
 
 
-    def loss_forward(self, preds, targets, loss):
+    def loss_forward(self, preds, targets, loss, **kwargs):
         losses = dict()
         if not isinstance(loss, (list, nn.ModuleList)):
             loss = [loss]
         for l in loss:
-            losses.update(l(preds, targets))
+            losses.update(l(preds, targets, **kwargs))
         return losses
 
     def forward(self, imgs, targets=None, mode='infer', epoch_num=0, step_num=0, **kwargs):
@@ -113,7 +113,9 @@ class SingleStageDetector(BaseDetector):
                 Options: 'train', 'val', 'infer'.
                 Default: 'infer'.
         """
-        imgs, targets = self.trans_specific_format(imgs, targets)
+        original_targets = targets
+        if mode == "train":
+            imgs, targets = self.trans_specific_format(imgs, targets)
 
         feats = self.backbone(imgs)
         feats = self.neck(feats)
@@ -123,18 +125,15 @@ class SingleStageDetector(BaseDetector):
 
         if mode == 'infer':
 
-            return torch.argmax(feats, dim=1)
+            return self.detect(preds) if self.model_cfg.DETECT is not None else preds
         else:
-            losses = self.loss_forward(preds, targets["gt"],  self.loss)
-            # print(losses)
-
-
             if mode == 'val':
                 if self.model_cfg.DETECT is not None:
                     preds = self.detect(preds)
-
-                return
+                return None, self.validation_predictions(preds, original_targets, imgs.shape[-2:])
             else:
+                losses = self.loss_forward(preds, targets["gt"], self.loss,
+                                           epoch_num=epoch_num or 0, step_num=step_num or 0)
 
                 if self.with_auxiliary_head:
                     if aux_feats is not None:
@@ -148,5 +147,6 @@ class SingleStageDetector(BaseDetector):
                             aux_losses = self.loss_forward(aux_pred, targets, auxiliary_loss)
                             losses.update(add_prefix(aux_losses, 'aux' + str(i)))
 
-                losses['loss'] = sum(losses.values())
+                if "loss" not in losses:
+                    losses["loss"] = sum(losses.values())
                 return losses

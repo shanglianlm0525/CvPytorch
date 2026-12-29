@@ -8,7 +8,6 @@ import torch
 import torch.nn as nn
 from torch.utils import model_zoo
 from torchvision.models import shufflenet_v2_x0_5, shufflenet_v2_x1_0, shufflenet_v2_x1_5, shufflenet_v2_x2_0
-from torchvision.models.shufflenetv2 import model_urls
 
 """
     ShuffleNet V2: Practical Guidelines for Efficient CNN Architecture Design

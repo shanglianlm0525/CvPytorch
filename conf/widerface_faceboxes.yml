@@ -1,3 +1,4 @@
+UNSUPPORTED_REASON: "The FaceBoxes model implementation is absent."
 EXPERIMENT_NAME: 'WiderFace_FaceBoxes'
 
 #########################################

@@ -4,7 +4,7 @@ EXPERIMENT_NAME: 'Coco_YOLOv5'
 # Dataset / Transforms Configurations
 #########################################
 DATASET:
-  CLASS: 'src.data.datasets.coco_new.CocoDetection'
+  CLASS: 'src.data.datasets.coco.CocoDetection'
   DICTIONARY: 'conf/dicts/coco_dict.yml'
   DICTIONARY_NAME: 'DET_CLASSES'
   BACKGROUND_AS_CATEGORY: False

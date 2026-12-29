@@ -1,8 +1,9 @@
+UNSUPPORTED_REASON: "This legacy classification preset and dataset use the former sample and training configuration schema."
 EXPERIMENT_NAME: 'Pet'
 
 DATASET:
   NAME: 'DogCat'
-  CLASS: 'src.datasets.Pet.PetDataset'
+  CLASS: 'src.data.datasets.pet.PetDataset'
   DICTIONARY: 'conf/dicts/pet_dict.yml'
 
   TRAIN:

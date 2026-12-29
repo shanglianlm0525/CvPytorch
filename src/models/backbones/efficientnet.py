@@ -9,7 +9,6 @@ import torch
 import torch.nn as nn
 from torch.utils import model_zoo
 import torchvision.models as models
-from torchvision.models.efficientnet import model_urls
 '''
     EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks
     https://arxiv.org/pdf/1905.11946.pdf

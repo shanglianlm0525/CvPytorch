@@ -39,7 +39,7 @@ def build_lr_scheduler(cfg, iters_per_epoch, optimizer):
         )
     elif cfg.LR_SCHEDULER.TYPE == "ReduceLROnPlateau":
         lr_scheduler_ft = ReduceLROnPlateau(
-            optimizer, factor=cfg.LR_SCHEDULER.GAMMA or 0.1, patience=cfg.LR_SCHEDULER.STEP
+            optimizer, mode="max", factor=cfg.LR_SCHEDULER.GAMMA or 0.1, patience=cfg.LR_SCHEDULER.STEP
         )
     elif cfg.LR_SCHEDULER.TYPE == "CyclicLR":
         """torch.optim.lr_scheduler.CyclicLR(optimizer, base_lr=0.01, max_lr=0.1)"""

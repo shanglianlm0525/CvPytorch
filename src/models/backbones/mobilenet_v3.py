@@ -8,8 +8,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils import model_zoo
+from torchvision.models import get_model_weights
 from torchvision.models.mobilenet import mobilenet_v3_small, mobilenet_v3_large
-from torchvision.models.mobilenetv3 import model_urls
 
 """
     Searching for MobileNetV3
@@ -117,7 +117,7 @@ class MobileNetV3(nn.Module):
 
 
     def load_pretrained_weights(self):
-        url = model_urls[self.subtype]
+        url = get_model_weights(self.subtype).DEFAULT.url
         if url is not None:
             pretrained_state_dict = model_zoo.load_url(url)
             print('=> loading pretrained model {}'.format(url))

@@ -8,8 +8,8 @@
 import torch
 import torch.nn as nn
 from torch.utils import model_zoo
+from torchvision.models import get_model_weights
 import torchvision.models as models
-from torchvision.models.regnet import model_urls
 
 """
     Designing Network Design Spaces
@@ -120,7 +120,7 @@ class RegNet(nn.Module):
         return output if len(self.out_stages) > 1 else output[0]
 
     def load_pretrained_weights(self):
-        url = model_urls[self.subtype]
+        url = get_model_weights(self.subtype).DEFAULT.url
         if url is not None:
             pretrained_state_dict = model_zoo.load_url(url)
             print('=> loading pretrained model {}'.format(url))

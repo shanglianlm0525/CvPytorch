@@ -4,6 +4,7 @@
 # @Author : liumin
 # @File : coco.py
 import hashlib
+from copy import deepcopy
 import os
 import random
 from multiprocessing.pool import Pool
@@ -44,10 +45,12 @@ class CocoDetection(Dataset):
         self.is_cache = self.data_cfg.CACHE if hasattr(self.data_cfg, 'CACHE') else False
 
         self.num_classes = len(self.dictionary)
-        self.coco = COCO(os.path.join(data_cfg.LABELS.DET_DIR, 'instances_{}.json'.format(os.path.basename(data_cfg.IMG_DIR))))
+        self.annotation_file = os.path.join(data_cfg.LABELS.DET_DIR, 'instances_{}.json'.format(os.path.basename(os.path.normpath(data_cfg.IMG_DIR))))
+        self.coco = COCO(self.annotation_file)
         self.ids = list(sorted(self.coco.getImgIds()))
 
-        self._filter_invalid_annotation()
+        if self.stage == "train":
+            self._filter_invalid_annotation()
 
         self.category2id = {v: i for i, v in enumerate(self.coco.getCatIds())}
         # just for FCOS
@@ -88,8 +91,8 @@ class CocoDetection(Dataset):
         return True
 
     def _load_image(self, img_id):
-        if self.is_cache:
-            sample = self.cache[img_id]
+        if hasattr(self, "cache"):
+            sample = deepcopy(self.cache[img_id])
         else:
             ann_ids = self.coco.getAnnIds(imgIds=img_id)
             ann = self.coco.loadAnns(ann_ids)
@@ -104,12 +107,9 @@ class CocoDetection(Dataset):
         return sample
 
     def __getitem__(self, idx):
-        if not isinstance(self.load_num, int):
-            self.load_num = random_pick(self.load_num)
-
-        assert isinstance(self.load_num, int), 'load_num {} must be int'.format(self.load_num)
-        if self.load_num > 1:
-            img_ids = [self.ids[idx]] + random.choices(self.ids, k=self.load_num - 1)
+        load_num = self.load_num if isinstance(self.load_num, int) else random_pick(self.load_num)
+        if load_num > 1:
+            img_ids = [self.ids[idx]] + random.choices(self.ids, k=load_num - 1)
             sample = []
             for img_id in img_ids:
                 s = self._load_image(img_id)
@@ -147,7 +147,7 @@ class CocoDetection(Dataset):
 
         if cache_path.is_file():
             cache = np.load(cache_path, allow_pickle=True).item()
-            if cache['hash'] == get_hash(self.imgpaths):
+            if cache['hash'] == get_hash(self.imgpaths + [self.annotation_file]):
                 print(f'{self.stage}: Cache directory {cache_path} is loaded.')
                 return cache
 
@@ -159,10 +159,10 @@ class CocoDetection(Dataset):
                 sample = {'image': _img, 'target': _target}
                 cache[img_id] = sample
             pbar.close()
-        cache['hash'] = get_hash(self.imgpaths)
+        cache['hash'] = get_hash(self.imgpaths + [self.annotation_file])
         try:
             np.save(cache_path, cache)  # save cache for next time
-            cache_path.with_suffix('.cache.npy').rename(cache_path)  # remove .npy suffix
+            cache_path.with_suffix('.cache.npy').replace(cache_path)  # remove .npy suffix
             print(f'{self.stage} :New cache created: {cache_path}')
         except Exception as e:
             print(f'{self.stage} :WARNING: Cache directory {cache_path.parent} is not writeable: {e}')  # path not writeable
@@ -179,7 +179,8 @@ def get_hash(paths):
     # Returns a single hash value of a list of paths (files or dirs)
     size = sum(os.path.getsize(p) for p in paths if os.path.exists(p))  # sizes
     h = hashlib.md5(str(size).encode())  # hash sizes
-    h.update(''.join(paths).encode())  # hash paths
+    h.update(''.join(paths).encode())
+    h.update(Path(paths[-1]).read_bytes())  # hash paths
     return h.hexdigest()  # return hash
 
 

@@ -1,3 +1,4 @@
+UNSUPPORTED_REASON: "This preset requires the former yolov5_v6 model and evaluator adapters."
 EXPERIMENT_NAME: 'VisDrone_YOLOv5'
 
 #########################################

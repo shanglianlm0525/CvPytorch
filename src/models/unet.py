@@ -109,12 +109,12 @@ class UNet(nn.Module):
         self.up4 = UpConv(128, 64)
         self.outconv = nn.Conv2d(64, self.num_classes, kernel_size=1)
 
-        self.ce_criterion = CrossEntropyLoss2d(torch.from_numpy(np.array(self.weight)).float()).cuda()
-        self.focal_criterion = FocalLoss(alpha=torch.from_numpy(np.array(self.weight)).float()).cuda()
-        self.lovasz_criterion = LovaszSoftmax().cuda()
-        self.bce_criterion = BCEWithLogitsLoss2d(weight=torch.from_numpy(np.array(self.weight)).float()).cuda()
-        self.dice_criterion = DiceLoss().cuda()
-        self.ce_dice_criterion = CE_DiceLoss(weight=torch.from_numpy(np.array(self.weight)).float()).cuda()
+        self.ce_criterion = CrossEntropyLoss2d(torch.from_numpy(np.array(self.weight)).float())
+        self.focal_criterion = FocalLoss(alpha=torch.from_numpy(np.array(self.weight)).float())
+        self.lovasz_criterion = LovaszSoftmax()
+        self.bce_criterion = BCEWithLogitsLoss2d(weight=torch.from_numpy(np.array(self.weight)).float())
+        self.dice_criterion = DiceLoss()
+        self.ce_dice_criterion = CE_DiceLoss(weight=torch.from_numpy(np.array(self.weight)).float())
 
         self.init_params()
 

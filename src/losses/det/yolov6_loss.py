@@ -96,7 +96,7 @@ class YOLOv6Loss(nn.Module):
                         gt_bboxes,
                         mask_gt)
 
-        except RuntimeError:
+        except torch.cuda.OutOfMemoryError:
             print(
                 "OOM RuntimeError is raised due to the huge memory cost during label assignment. \
                     CPU mode is applied in this batch. If you want to avoid this issue, \

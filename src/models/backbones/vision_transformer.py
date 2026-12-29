@@ -8,8 +8,8 @@ import math
 import torch
 import torch.nn as nn
 from torch.utils import model_zoo
+from torchvision.models import get_model_weights
 import torchvision.models as models
-from torchvision.models.vision_transformer import model_urls
 
 '''
     An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale
@@ -65,7 +65,7 @@ class VisionTransformer(nn.Module):
                 nn.init.uniform_(m.weight, -init_range, init_range)
 
     def load_pretrained_weights(self):
-        url = model_urls[self.subtype]
+        url = get_model_weights(self.subtype).DEFAULT.url
         if url is not None:
             pretrained_state_dict = model_zoo.load_url(url)
             print('=> loading pretrained model {}'.format(url))

@@ -136,7 +136,7 @@ class VOCEvaluator(BaseEvaluator):
                     total_gts = total_gts + len(sample_gts)
                     assigned_gt = []  # one gt can only be assigned to one predicted bbox
                     # loop for each predicted bbox
-                    for index in range(len(sample_pred_box)):
+                    for index in np.argsort(-sample_scores, kind="stable"):
                         scores = np.append(scores, sample_scores[index])
                         if len(sample_gts) == 0:  # if no gts found for the predicted bbox, assign the bbox to fp
                             fp = np.append(fp, 1)
@@ -154,7 +154,7 @@ class VOCEvaluator(BaseEvaluator):
                             fp = np.append(fp, 1)
                             tp = np.append(tp, 0)
                 # sort by score
-                indices = np.argsort(-scores)
+                indices = np.argsort(-scores, kind="stable")
                 fp = fp[indices]
                 tp = tp[indices]
                 # compute cumulative false positives and true positives
@@ -169,14 +169,21 @@ class VOCEvaluator(BaseEvaluator):
         return self.all_ap
 
     def Mean_Precision(self):
-        mAP = 0.
-        for class_id, class_mAP in self.all_ap.items():
-            mAP += float(class_mAP)
-        mAP /= (self.num_class - 1)
-        return mAP
+        return float(np.mean(list(self.all_ap.values()))) if self.all_ap else 0.0
 
     def evaluate(self):
-        performances = self.Precision()
+        from .eval_coco import all_gather
+
+        fields = ("gt_labels", "gt_bboxes", "pred_labels", "pred_scores", "pred_bboxes")
+        local = tuple(getattr(self, field) for field in fields)
+        gathered = all_gather(local)
+        for field, values in zip(fields, zip(*gathered)):
+            setattr(self, field, [entry for rank_values in values for entry in rank_values])
+        try:
+            performances = self.Precision()
+        finally:
+            for field, values in zip(fields, local):
+                setattr(self, field, values)
         performances['mAP'] = self.Mean_Precision()
         performances['performance'] = performances['mAP']
         return performances

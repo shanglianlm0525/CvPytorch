@@ -1,7 +1,8 @@
+UNSUPPORTED_REASON: "This legacy classification preset uses the former transform and evaluator schema."
 EXPERIMENT_NAME: 'Flower'
 
 DATASET:
-  CLASS: 'src.datasets.flower.FlowerDataset'
+  CLASS: 'src.data.datasets.flower.FlowerDataset'
   DICTIONARY: 'conf/dicts/flower_dict.yml'
   DICTIONARY_NAME: 'CLS_CLASSES'
 

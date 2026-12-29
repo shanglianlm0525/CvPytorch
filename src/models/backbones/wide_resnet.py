@@ -7,7 +7,8 @@
 import torch
 import torch.nn as nn
 from torch.utils import model_zoo
-from torchvision.models.resnet import resnext50_32x4d, resnext101_32x8d, model_urls
+from torchvision.models import get_model_weights
+from torchvision.models.resnet import resnext50_32x4d, resnext101_32x8d
 
 """
     Wide Residual Networks
@@ -88,7 +89,7 @@ class WideResNet(nn.Module):
                 param.requires_grad = False
 
     def load_pretrained_weights(self):
-        url = model_urls[self.subtype]
+        url = get_model_weights(self.subtype).DEFAULT.url
         if url is not None:
             pretrained_state_dict = model_zoo.load_url(url)
             print('=> loading pretrained model {}'.format(url))

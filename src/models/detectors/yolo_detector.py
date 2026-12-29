@@ -5,7 +5,7 @@
 # @File : yolo_detector.py
 
 import torch
-import torch.nn as nn
+from src.models.yolov6 import non_max_suppression
 
 from src.models.detectors.single_stage import SingleStageDetector
 
@@ -47,3 +47,16 @@ class YOLODetector(SingleStageDetector):
         t_targets["height"] = new_heights
         t_targets["width"] = new_widths
         return imgs, t_targets
+
+    def validation_predictions(self, decoded, targets, input_size):
+        predictions = non_max_suppression(decoded, 0.001, 0.6, multi_label=True)
+        height, width = input_size
+        outputs = []
+        for prediction, target in zip(predictions, targets):
+            boxes = prediction[:, :4].clone()
+            pad_y, pad_x = target.get("pads", (0, 0))
+            scale_y, scale_x = target.get("scales", (1, 1))
+            boxes[:, 0::2] = ((boxes[:, 0::2] - pad_x) / scale_x).clamp(0, float(target.get("width", width)))
+            boxes[:, 1::2] = ((boxes[:, 1::2] - pad_y) / scale_y).clamp(0, float(target.get("height", height)))
+            outputs.append({"boxes": boxes, "scores": prediction[:, 4], "labels": prediction[:, 5].long()})
+        return outputs

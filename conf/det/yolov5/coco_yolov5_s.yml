@@ -63,12 +63,11 @@ DATASET:
 # Model / Evaluator Configurations
 #########################################
 USE_MODEL:
-  # CLASS: 'src.models.detectors.yolov5.YOLOv5'
-  CLASS: 'src.models.detectors.yolo_detector.YOLODetector'
+  CLASS: 'src.models.yolov5.YOLOv5'
   TYPE: 'yolov5_s'
   BACKBONE: { 'name': 'YOLOv5Backbone', 'out_stages': [2, 3, 4], 'output_stride': 32, 'pretrained': False }
   NECK: { 'name': 'YOLOv5Neck', 'in_channels': [256, 512, 1024], 'out_channels': [256, 512, 1024] }
-  HEAD: { 'name': 'YOLOv5Detect', 'num_classes': 80, 'in_channels': [256, 512, 1024] }
+  DETECT: { 'name': 'YOLOv5Detect', 'in_channels': [256, 512, 1024] }
   LOSS: { 'name': 'YOLOv5Loss', 'num_classes': 80, 'hyp_box': 0.05, 'hyp_obj': 1.0, 'hyp_cls': 0.5 }
   ANCHOR: [[(10, 13), (16, 30), (33, 23)], [(30, 61), (62, 45), (59, 119)], [(116, 90), (156, 198), (373, 326)]]
 

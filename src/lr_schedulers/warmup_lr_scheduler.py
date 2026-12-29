@@ -5,7 +5,7 @@
 # @File : warmup_lr_scheduler.py
 import math
 import warnings
-from torch._six import inf
+from math import inf
 from functools import partial, wraps
 from bisect import bisect_right
 

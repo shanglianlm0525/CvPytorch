@@ -15,6 +15,7 @@ from torchvision.ops import nms
 
 from src.models.backbones import build_backbone
 from src.models.necks import build_neck
+from src.models.necks.yolov5_neck import YOLOv5Neck
 from src.models.heads import build_head
 from src.models.detects import build_detect, YOLOv5Detect
 from src.losses import build_loss, YOLOv5Loss
@@ -178,7 +179,12 @@ class YOLOv5(nn.Module):
         # backbone
         self.backbone = build_backbone(self.model_cfg.BACKBONE)
         # neck
-        self.neck = build_neck(self.model_cfg.NECK)
+        if self.model_cfg.NECK.name == "YOLOv5Neck":
+            params = self.model_cfg.NECK.raw()
+            params.pop("name")
+            self.neck = YOLOv5Neck(**params, depth_mul=self.depth_mul, width_mul=self.width_mul)
+        else:
+            self.neck = build_neck(self.model_cfg.NECK)
         # head
         # self.head = build_head(self.model_cfg.HEAD)
         # detect
@@ -204,10 +210,9 @@ class YOLOv5(nn.Module):
                 m.inplace = True
 
     def setup_extra_params(self):
-        self.model_cfg.BACKBONE.__setitem__('depth_mul', self.depth_mul)
-        self.model_cfg.BACKBONE.__setitem__('width_mul', self.width_mul)
-        self.model_cfg.NECK.__setitem__('depth_mul', self.depth_mul)
-        self.model_cfg.NECK.__setitem__('width_mul', self.width_mul)
+        if self.model_cfg.BACKBONE.name == 'YOLOv5Backbone':
+            self.model_cfg.BACKBONE['name'] = 'YOLOv5CSPDarknet'
+        self.model_cfg.BACKBONE['subtype'] = self.model_cfg.TYPE
         self.model_cfg.DETECT.__setitem__('depth_mul', self.depth_mul)
         self.model_cfg.DETECT.__setitem__('width_mul', self.width_mul)
         self.model_cfg.DETECT.__setitem__('anchors', self.anchors)
@@ -246,7 +251,7 @@ class YOLOv5(nn.Module):
     def forward(self, imgs, targets=None, mode='infer', **kwargs):
         if mode == 'infer':
             ''' for inference mode, img should preprocessed before feeding in net '''
-            return
+            return self.detect(self.neck(self.backbone(imgs)))[0]
         else:
             imgs, targets = self.trans_specific_format(imgs, targets)
             b, _, height, width = imgs.shape

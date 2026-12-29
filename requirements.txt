@@ -1,0 +1,16 @@
+# Install a matching PyTorch/torchvision build for your CPU or CUDA environment.
+torch
+torchvision
+numpy<2
+opencv-python<4.12
+Pillow
+PyYAML
+tqdm
+termcolor
+tensorboardX
+prefetch-generator
+pycocotools
+glob2
+thop
+scipy
+onnx==1.17.0

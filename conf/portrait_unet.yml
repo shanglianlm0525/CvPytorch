@@ -1,8 +1,9 @@
+UNSUPPORTED_REASON: "This legacy matting preset uses the former transform and evaluator schema."
 EXPERIMENT_NAME: 'PortraitMatting'
 
 ## DATASET
 DATASET:
-  CLASS: 'src.datasets.portrait.PortraitSegmentation'
+  CLASS: 'src.data.datasets.portrait.PortraitSegmentation'
   DICTIONARY: 'conf/dicts/portrait_dict.yml'
   DICTIONARY_NAME: 'SEG_CLASSES'
 

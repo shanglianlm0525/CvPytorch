@@ -8,8 +8,8 @@ import math
 import torch
 import torch.nn as nn
 from torch.utils import model_zoo
+from torchvision.models import get_model_weights
 import torchvision.models as models
-from torchvision.models.convnext import _MODELS_URLS as model_urls
 
 '''
     A ConvNet for the 2020s
@@ -73,7 +73,7 @@ class ConvNeXt(nn.Module):
                 nn.init.uniform_(m.weight, -init_range, init_range)
 
     def load_pretrained_weights(self):
-        url = model_urls[self.subtype]
+        url = get_model_weights(self.subtype).DEFAULT.url
         if url is not None:
             pretrained_state_dict = model_zoo.load_url(url)
             print('=> loading pretrained model {}'.format(url))

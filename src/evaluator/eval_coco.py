@@ -5,14 +5,13 @@
 # @File : eval_coco.py
 
 import json
-import pickle
+import os
 import tempfile
 
 import numpy as np
 import copy
 import time
 import torch
-import torch._six
 
 from pycocotools.cocoeval import COCOeval
 from pycocotools.coco import COCO
@@ -62,8 +61,15 @@ class CocoEvaluator(BaseEvaluator):
 
     def synchronize_between_processes(self):
         for iou_type in self.iou_types:
-            self.eval_imgs[iou_type] = np.concatenate(self.eval_imgs[iou_type], 2)
-            create_common_coco_eval(self.coco_eval[iou_type], self.img_ids, self.eval_imgs[iou_type])
+            evaluator = self.coco_eval[iou_type]
+            chunks = self.eval_imgs[iou_type]
+            if chunks:
+                images = np.concatenate(chunks, axis=2)
+            else:
+                params = evaluator.params
+                categories = len(params.catIds) if params.useCats else 1
+                images = np.empty((categories, len(params.areaRng), 0), dtype=object)
+            create_common_coco_eval(evaluator, self.img_ids, images)
 
     def accumulate(self):
         for coco_eval in self.coco_eval.values():
@@ -175,7 +181,7 @@ class CocoEvaluator(BaseEvaluator):
         return coco_results
 
     def evaluate(self):
-        if self.count < 1:
+        if not any(all_gather(self.count)):
             return None
 
         self.synchronize_between_processes()
@@ -288,7 +294,7 @@ def loadRes(self, resFile):
 
     # print('Loading and preparing results...')
     # tic = time.time()
-    if isinstance(resFile, torch._six.string_classes):
+    if isinstance(resFile, (str, os.PathLike)):
         anns = json.load(open(resFile))
     elif type(resFile) == np.ndarray:
         anns = self.loadNumpyAnnotations(resFile)
@@ -473,34 +479,8 @@ def all_gather(data):
     if world_size == 1:
         return [data]
 
-    # serialized to a Tensor
-    buffer = pickle.dumps(data)
-    storage = torch.ByteStorage.from_buffer(buffer)
-    tensor = torch.ByteTensor(storage).to("cuda")
-
-    # obtain Tensor size of each rank
-    local_size = torch.tensor([tensor.numel()], device="cuda")
-    size_list = [torch.tensor([0], device="cuda") for _ in range(world_size)]
-    dist.all_gather(size_list, local_size)
-    size_list = [int(size.item()) for size in size_list]
-    max_size = max(size_list)
-
-    # receiving Tensor from all ranks
-    # we pad the tensor because torch all_gather does not support
-    # gathering tensors of different shapes
-    tensor_list = []
-    for _ in size_list:
-        tensor_list.append(torch.empty((max_size,), dtype=torch.uint8, device="cuda"))
-    if local_size != max_size:
-        padding = torch.empty(size=(max_size - local_size,), dtype=torch.uint8, device="cuda")
-        tensor = torch.cat((tensor, padding), dim=0)
-    dist.all_gather(tensor_list, tensor)
-
-    data_list = []
-    for size, tensor in zip(size_list, tensor_list):
-        buffer = tensor.cpu().numpy().tobytes()[:size]
-        data_list.append(pickle.loads(buffer))
-
+    data_list = [None] * world_size
+    dist.all_gather_object(data_list, data)
     return data_list
 
 

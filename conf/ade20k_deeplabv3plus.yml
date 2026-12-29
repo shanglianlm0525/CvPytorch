@@ -1,3 +1,4 @@
+UNSUPPORTED_REASON: "The original DeepLabV3+ model class is absent. This preset requires migration to EncoderDecoder."
 EXPERIMENT_NAME: 'ADE_Deeplabv3Plus'
 
 #########################################
