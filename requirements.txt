@@ -13,4 +13,4 @@ pycocotools
 glob2
 thop
 scipy
-onnx==1.17.0
+onnx==1.22.0
